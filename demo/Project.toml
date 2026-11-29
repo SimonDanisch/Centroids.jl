@@ -24,7 +24,7 @@ KernelInterface = {url = "https://github.com/SimonDanisch/KernelAbstractions.jl"
 Lava = {url = "https://github.com/SimonDanisch/Lava.jl", rev = "68ab9fad67259de6ebcbe2b4ae58eb7ec45886d6"}
 Mantle = {url = "https://github.com/SimonDanisch/Mantle.jl", rev = "ad0ddb2b75873c7a1c0e6e490a104ef7d58686df"}
 Metal = {url = "https://github.com/SimonDanisch/Metal.jl", rev = "075a2ec0203c0dd1f9ece5c90b1ab1103b57947c"}
-Raycore = {url = "https://github.com/JuliaGeometry/Raycore.jl", rev = "32499dd6501ea6f405594d6f1f58b082858b4c1d"}
+Raycore = {url = "https://github.com/JuliaGeometry/Raycore.jl", rev = "a322adad6af3530f259652144dd70ee8c3ee0b92"}
 
 [compat]
 julia = "1.12"

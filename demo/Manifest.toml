@@ -773,11 +773,11 @@ version = "1.6.0"
 
 [[deps.Raycore]]
 deps = ["AcceleratedKernels", "Adapt", "Atomix", "GPUArraysCore", "GeometryBasics", "KernelAbstractions", "LinearAlgebra", "Random", "StaticArrays", "Statistics"]
-git-tree-sha1 = "21cda5a55e732d537770b903c72cd52f05ef7ff6"
-repo-rev = "32499dd6501ea6f405594d6f1f58b082858b4c1d"
+git-tree-sha1 = "2d89ddf2d007a8be43205b09e53e7798c75a7472"
+repo-rev = "a322adad6af3530f259652144dd70ee8c3ee0b92"
 repo-url = "https://github.com/JuliaGeometry/Raycore.jl"
 uuid = "afc56b53-c9a9-482a-a956-d1d800e05559"
-version = "0.2.0"
+version = "0.3.0"
 
     [deps.Raycore.extensions]
     RaycoreMakieExt = "Makie"
