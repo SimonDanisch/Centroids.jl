@@ -27,9 +27,9 @@ The demo creates 32,768 vectors, fits 64 centers, and independently recomputes t
 ```mermaid
 flowchart LR
     file["Float32 sample file"] --> windows["Reusable window buffers"]
-    windows --> graph["Recorded Mantle Vulkan graph"]
-    state["Resident centers and labels"] <--> graph
-    graph --> output["Final labels and cluster sums"]
+    windows --> mantle_plan["Recorded Mantle Vulkan graph"]
+    state["Resident centers and labels"] <--> mantle_plan
+    mantle_plan --> output["Final labels and cluster sums"]
 ```
 
 Centroids records the GPU stages once for each reusable window slot. Mantle schedules buffer uploads and compute passes, then replays the recording as new rows arrive. The file-order training path routes each vector to coarse groups, searches their centers with cooperative matrix operations, and reduces the distances on the GPU. The graph also updates the training sums. On supported devices, final assignment tallies the Float64 cluster sums in the same pass.
