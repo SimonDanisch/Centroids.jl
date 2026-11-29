@@ -1,15 +1,10 @@
 # Centroids.jl
 
-**Disk-to-GPU k-means in Julia with [Mantle.jl](https://github.com/SimonDanisch/Mantle.jl).**
+**GPU-accelerated k-means in Julia, powered by [Mantle.jl](https://github.com/SimonDanisch/Mantle.jl).**
 
-Centroids clustered **500 million 96-dimensional vectors (192 GB)** on one Radeon RX 7900 XTX with 24 GB of VRAM. Its locally verified results beat the published best on **all eight** Inertia Challenge tasks for `deep_100M` and `deep_500M`. Together those tasks account for 93.77% of the leaderboard weight. [Results and benchmark methods](docs/inertia.md)
+Centroids groups embeddings and other numerical vectors into `k` clusters. A fit returns one cluster label per vector and reports inertia, the sum of squared distances to the cluster centers. You can recover the centers from the labels.
 
-| Same starting centers, `deep_5M` at 50,000 clusters | Fit and final assignment | Inertia ↓ |
-| --- | ---: | ---: |
-| EMeans on a 12-core Ryzen 9 7900X | 160.8 s | 1,651,419.97 |
-| Centroids on Mantle and a Radeon RX 7900 XTX | **50.5 s** | **1,650,744.66** |
-
-Centroids completed the matched-start fit and final assignment **3.18× as fast** in this comparison. Both runs used 20 epochs and batches of 16,384 rows. Timings start after compilation. The challenge scorer verified the GPU labels separately. [Comparison details](docs/inertia.md#local-cpugpu-comparison)
+Centroids fits datasets in memory and can stream dense vectors from disk when they exceed GPU memory. The streamed path reuses upload buffers and replays recorded Vulkan compute graphs. Cooperative matrix operations evaluate distances in batches, and the GPU accumulates cluster updates. That pipeline clustered **500 million 96-dimensional vectors (192 GB)** on a single Radeon RX 7900 XTX with 24 GB of VRAM.
 
 ## Run the demo
 
@@ -34,7 +29,7 @@ flowchart LR
 
 Centroids records the GPU stages once for each reusable window slot. Mantle schedules buffer uploads and compute passes, then replays the recording as new rows arrive. The file-order training path routes each vector to coarse groups, searches their centers with cooperative matrix operations, and reduces the distances on the GPU. The graph also updates the training sums. On supported devices, final assignment tallies the Float64 cluster sums in the same pass.
 
-The host stages sample windows and handles file I/O. Centers and labels stay on the GPU during the streamed fit. The official scorer checks the final labels against the original Float32 data. [Kernel timings and full results](docs/inertia.md)
+The host stages sample windows and handles file I/O. Centers and labels stay on the GPU during the streamed fit. [Kernel timings](docs/inertia.md)
 
 ## Use it in Julia
 
@@ -59,7 +54,20 @@ Centroids.inertia(data, fit.labels, k)               # recompute from the labels
 
 `solve` is the in-memory entry point. It selects candidate providers based on the input, including Mantle's Vulkan assignment, a CPU k-d tree for low-dimensional data, and a sparse CPU path. The time budget is soft because a started pass completes. Pass `labels = fit.labels` to start from an existing assignment.
 
-For file-backed dense inputs, [`Centroids.grow`](src/large.jl) starts with a smaller clustering and refines it in windows. Its `workspace` keyword stores candidate lists on disk. The largest challenge runs used additional streamed GPU training and refinement routines in the package.
+For file-backed dense inputs, [`Centroids.grow`](src/large.jl) starts with a smaller clustering and refines it in windows. Its `workspace` keyword stores candidate lists on disk. The package also includes streamed GPU training and refinement routines for larger runs.
+
+## Benchmarks
+
+The Inertia Challenge ranks k-means assignments on public datasets by inertia. Lower is better at the same cluster count. In runs verified locally with the official scorer, Centroids matched or beat the published best on **48 of 50 tasks**. It achieved lower inertia on **all eight** `deep_100M` and `deep_500M` tasks, which together account for **93.77%** of the leaderboard weight. [Inertia Challenge](https://cakedev0.github.io/the-inertia-challenge/) · [Full results and methods](docs/inertia.md)
+
+On five million vectors at 50,000 clusters, Centroids on the Radeon completed the fit and final assignment **3.18× as fast** as EMeans on a 12-core Ryzen, with slightly lower inertia.
+
+| Implementation | Fit and final assignment | Inertia ↓ |
+| --- | ---: | ---: |
+| EMeans on a 12-core Ryzen 9 7900X | 160.8 s | 1,651,419.97 |
+| Centroids on Mantle and a Radeon RX 7900 XTX | **50.5 s** | **1,650,744.66** |
+
+Both runs used the same starting centers, 20 epochs and batches of 16,384 rows. Timings start after compilation. [Comparison details](docs/inertia.md#local-cpugpu-comparison)
 
 ## Development
 
