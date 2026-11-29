@@ -1,9 +1,7 @@
 # Centroids on Mantle
 
-Run this headless demo with Julia 1.12. On Apple silicon, Mantle uses Metal and
-the pinned Metal.jl version requires macOS 15 or later. On other platforms,
-Mantle uses Vulkan and needs a Vulkan compute driver. The published benchmark
-timings were measured on Linux with an AMD Radeon RX 7900 XTX.
+Run this headless demo with Julia 1.12. Mantle uses Metal on Apple silicon with
+macOS 15 or later. On Linux and Windows, install a Vulkan compute driver.
 
 From the Centroids repository root, instantiate the demo project once and run
 the script.
@@ -13,10 +11,8 @@ julia --project=demo -e 'using Pkg; Pkg.instantiate(; allow_autoprecomp=false)'
 julia --project=demo demo/run.jl
 ```
 
-The project loads Centroids from the checkout above it and uses the Mantle stack
-being prepared for release. Metal tracks upstream `main` and Raycore comes from
-the registered 0.3 release. The [lockfile](Manifest.toml) records the full set
-of dependencies for Julia 1.12.7. Julia needs network access on the first install.
+The demo loads Centroids from this checkout. The first install needs network
+access to fetch the dependencies recorded in the [lockfile](Manifest.toml).
 
 The default example generates a deterministic synthetic dataset and fits
 64 centers. [The script](run.jl) explicitly selects the recorded GPU
