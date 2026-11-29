@@ -273,7 +273,7 @@ end
     next_center = vectorized ? M.gemmload16(center_pointer,center_byte_offset) : nothing
 
     Base.Cartesian.@nexprs 2 j -> Base.Cartesian.@nexprs 2 i ->
-        product_i_j = zero(KI.AcceleratedMatrix{Float32,16,16,KI.Accumulator})
+        product_i_j = zero(M.AcceleratedMatrix{Float32,16,16,M.Accumulator})
     @inbounds for start in Int32(0):fragment:depth-one
         query_base = Int32(0)
         center_base = Int32(0)
@@ -299,9 +299,9 @@ end
         end
         KI.barrier()
         query_scale = vectorized ? Int32(4) : one
-        Base.Cartesian.@nexprs 2 i -> a_i = KI.AcceleratedMatrix{Float16,16,16,KI.MatrixA}(
+        Base.Cartesian.@nexprs 2 i -> a_i = M.AcceleratedMatrix{Float16,16,16,M.MatrixA}(
             shared_queries,query_base+one+(wave_row+Int32(i-1)*fragment)÷query_scale,query_stride)
-        Base.Cartesian.@nexprs 2 j -> b_j = KI.AcceleratedMatrix{Float16,16,16,KI.MatrixB}(
+        Base.Cartesian.@nexprs 2 j -> b_j = M.AcceleratedMatrix{Float16,16,16,M.MatrixB}(
             shared_centers,center_base+one+(wave_column+Int32(j-1)*fragment)*center_stride,center_stride)
         Base.Cartesian.@nexprs 2 j -> Base.Cartesian.@nexprs 2 i ->
             product_i_j = muladd(a_i,b_j,product_i_j)
@@ -505,7 +505,8 @@ function permute_cell_labels!(grouped, original, order, first, active, ::Val{to_
 end
 
 function can_permute_labels(dev, n)
-    is_vulkan_device(dev) && n >= 1<<24 || return false
+    n >= 1<<24 && isdefined(M, :probe_device_memory_budget) &&
+        applicable(M.probe_device_memory_budget, dev) || return false
     bytes = sizeof(Int32)*(n+(4<<22))
     return any(M.probe_device_memory_budget(dev)) do heap
         available = heap.budget > 0 ? heap.budget-heap.usage : heap.size
@@ -618,8 +619,8 @@ function cellstream_assign!(dev, labels, grouped, point_groups::Members,
     grouped_reader === nothing || bake_upload ||
         throw(ArgumentError("buffered grouped rows require a host upload buffer"))
     if cooperative
-        shape = KI.MatrixShape(Float16,Float32,M.GEMM_TILE,M.GEMM_TILE,M.GEMM_TILE,KI.SubgroupScope())
-        KI.supports(dev,shape) ||
+        shape = M.MatrixShape(Float16,Float32,M.GEMM_TILE,M.GEMM_TILE,M.GEMM_TILE,M.SubgroupScope())
+        M.supports(dev,shape) ||
             throw(ArgumentError("cell assignment requires the requested cooperative matrix shape"))
     end
     size(grouped) == (d, n) && length(point_groups.offsets) == cells+1 &&

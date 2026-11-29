@@ -50,7 +50,7 @@ end
         difference = Float32(points[row+f]) - Float32(centers[center+f])
         distance = muladd(difference, difference, distance)
     end
-    return KI.sub_group_reduce_add(distance)
+    return subgroup_sum(distance)
 end
 
 """Search the closest alternative's neighbors with one subgroup per sample."""
@@ -537,7 +537,7 @@ function accumulate_children!(sums, counts, points, parents, centers, first, act
                 delta = points[from+f] - centers[offset+f]
                 value = muladd(delta, delta, value)
             end
-            distance = KI.sub_group_reduce_add(value)
+            distance = subgroup_sum(value)
             if distance < best
                 child = j
                 best = distance

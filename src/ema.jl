@@ -129,7 +129,7 @@ function tally_ema_batch!(sums, counts, epoch_sums, epoch_counts, points, labels
             shared = present && center == first_center
             count = count_ones(KI.sub_group_ballot(shared)) % Int32
             if count >= Int32(8)
-                total = KI.sub_group_reduce_add(shared ? Float32(points[i]) : 0f0)
+                total = subgroup_sum(shared ? Float32(points[i]) : 0f0)
                 lane == o && save_ema_sum!(sums,counts,epoch_sums,epoch_counts,
                                           first_center,feature,d,total,count,last)
                 shared && return
@@ -185,7 +185,7 @@ function tally_ema_revival!(axis_batch, gap_batch, points, centers, axes, labels
             delta = points[row+(f-one)*rows]-centers[base+f]
             projection = muladd(delta,axes[base+f],projection)
         end
-        projection = KI.sub_group_reduce_add(projection)
+        projection = subgroup_sum(projection)
         lane == one && add_ema_sum!(gap_batch,j,gaps[row])
         for f in lane:lanes:d
             delta = points[row+(f-one)*rows]-centers[base+f]
@@ -199,7 +199,7 @@ function tally_ema_revival!(axis_batch, gap_batch, points, centers, axes, labels
                     delta = points[row+(f-one)*rows]-centers[base+f]
                     squared = muladd(delta,delta,squared)
                 end
-                distance = KI.sub_group_reduce_add(squared)
+                distance = subgroup_sum(squared)
                 bucket = (sample÷sample_stride)%Int32(1024)+one
                 lane == one && add_float_bits!(sample_errors,bucket,distance)
             end
@@ -233,7 +233,7 @@ function update_ema_revival!(centers, weights, sums, counts, moments, axes, leng
                 step = effective/ratio
             end
         end
-        old_weight = KI.sub_group_reduce_add(lane == one ? retained*weights[j] : 0f0)
+        old_weight = subgroup_sum(lane == one ? retained*weights[j] : 0f0)
         weight = muladd(step,Float32(count),old_weight)
         base = (j-one)*d
         squared = 0f0
@@ -250,10 +250,10 @@ function update_ema_revival!(centers, weights, sums, counts, moments, axes, leng
             end
         end
         if norms !== nothing && count > 0
-            center_norm = KI.sub_group_reduce_add(center_squared)
+            center_norm = subgroup_sum(center_squared)
             lane == one && (norms[j] = Float32(center_norm))
         end
-        norm = sqrt(KI.sub_group_reduce_add(squared))
+        norm = sqrt(subgroup_sum(squared))
         if lane == one
             lengths[j] = norm
             cost[j] = muladd(step,reinterpret(Float32,gap_batch[j]),retained*cost[j])
@@ -294,7 +294,7 @@ function split_ema_centers!(centers, weights, costs, axes, moments, lengths,
         cheap[replace] != 0 && keys[donor] > 0f0 || return
         # All lanes use the original weight before the first lane halves it.
         spread = lane == one ? sqrt(Float32(2/π)*keys[donor]/weights[donor]) : 0f0
-        spread = KI.sub_group_reduce_add(spread)
+        spread = subgroup_sum(spread)
         a, b = (replace-one)*d, (donor-one)*d
         for f in lane:lanes:d
             direction = axes[b+f]
@@ -402,8 +402,8 @@ function ema_train!(dev, ds::Dataset{Matrix{Float32}}, initial::Matrix{Float32};
         throw(ArgumentError("cost-based revival requires device subgroup reductions and atomics"))
     if cooperative
         tile = M.GEMM_TILE
-        matrix_shape = KI.MatrixShape(Float16,Float32,tile,tile,tile,KI.SubgroupScope())
-        KI.supports(dev,matrix_shape) || throw(ArgumentError("device lacks cooperative Float16 matrix operations"))
+        matrix_shape = M.MatrixShape(Float16,Float32,tile,tile,tile,M.SubgroupScope())
+        M.supports(dev,matrix_shape) || throw(ArgumentError("device lacks cooperative Float16 matrix operations"))
     end
     # The fused minimum kernel works on 64×64 tiles independently of GEMM's
     # larger cooperative matrix dispatch tiles.

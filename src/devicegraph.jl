@@ -1,5 +1,13 @@
 @inline graphindex() = KI.get_global_id().x % Int32
 
+@static if isdefined(KI, :sub_group_reduce_add)
+    @inline subgroup_sum(value) = KI.sub_group_reduce_add(value)
+    supports_subgroup_sum(dev, T) = T in KI.sub_group_reduce_add_types(dev)
+else
+    @inline subgroup_sum(value) = KI.sub_group_reduce(+, value)
+    supports_subgroup_sum(dev, T) = KI.supports_shuffle(dev, T)
+end
+
 function centernorms!(norms, centers, features::Int32, k::Int32)
     j = graphindex()
     j <= k || return
@@ -215,7 +223,7 @@ function candidate_distances!(found, distances, points, centers, ids, graph, off
                 delta = points[p+f] - centers[c+f]
                 sum = muladd(delta, delta, sum)
             end
-            distance = KI.sub_group_reduce_add(sum)
+            distance = subgroup_sum(sum)
         else
             distance = floatmax(Float32)
         end
@@ -336,7 +344,7 @@ end
                           delta = points[p+feature] - centers[c+feature]
                           value = muladd(delta, delta, value)
                       end
-                      KI.sub_group_reduce_add(value)
+                      subgroup_sum(value)
                   end, :j; initial = :none))
         if localid == o
             base = ((i-o)*top+slot-o)*top
@@ -346,7 +354,7 @@ end
     return
 end
 
-cansearchondevice(dev) = KI.supports_subgroups(dev) && Float32 in KI.sub_group_reduce_add_types(dev)
+cansearchondevice(dev) = KI.supports_subgroups(dev) && supports_subgroup_sum(dev, Float32)
 
 function clearstability!(stable, rows::Int32)
     i = graphindex()

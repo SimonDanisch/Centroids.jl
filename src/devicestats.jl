@@ -1,31 +1,10 @@
-canwarmondevice(dev) = false
-is_vulkan_device(dev) = false
+canwarmondevice(dev) = KI.supports_subgroups(dev) && KI.supports_float64(dev) &&
+                      supports_subgroup_sum(dev, Float64) && M.supports_int64_atomics(dev)
 
 @static if isdefined(M, :atomicfloatadd)
     const native_float_atomic_add = M.atomicfloatadd
 else
-    native_float_atomic_add(dev) = true
-end
-
-@static if isdefined(M, :LavaDevice)
-    is_vulkan_device(::M.LavaDevice) = true
-
-    @static if !isdefined(M, :atomicfloatadd)
-        # Older Mantle versions enable this feature when the physical device advertises it.
-        function native_float_atomic_add(dev::M.LavaDevice)
-            physical = dev.physical_device
-            M.has_extension(physical, "VK_EXT_shader_atomic_float") || return false
-            features = M.supportedfeatures(physical, M.VK.PhysicalDeviceShaderAtomicFloatFeaturesEXT)
-            return features.shader_buffer_float_32_atomic_add
-        end
-    end
-
-    function canwarmondevice(dev::M.LavaDevice)
-        cansearchondevice(dev) && Float64 in KI.sub_group_reduce_add_types(dev) || return false
-        features = M.devicefeatures(dev.physical_device, M.VK.PhysicalDeviceVulkan12Features,
-                                    (:shader_buffer_int_64_atomics,))
-        return features.shader_buffer_int_64_atomics
-    end
+    native_float_atomic_add(dev) = false
 end
 
 function clear_warm_sums!(sums, counts, total, entries::Int32, k::Int32, threads::Int32,
@@ -73,7 +52,7 @@ function accumulate_warm_sums!(sums, counts, norms, points, labels, valid, d::In
             side_sums === nothing || add_float_bits!(side_sums,side+f,value)
             squared += abs2(value)
         end
-        norm = KI.sub_group_reduce_add(squared)
+        norm = subgroup_sum(squared)
         if localid == o
             norms[i] = norm
             M.Atomix.@atomic :monotonic counts[j] += o

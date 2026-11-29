@@ -49,7 +49,7 @@ end
         a = point[1]-centers[index]
         b = point[2]-centers[index+Int32(32)]
         c = point[3]-centers[index+Int32(64)]
-        return KI.sub_group_reduce_add(muladd(c,c,muladd(b,b,a*a)))
+        return subgroup_sum(muladd(c,c,muladd(b,b,a*a)))
     end
 end
 
@@ -62,7 +62,7 @@ end
             delta = point[2]-centers[index+Int32(64)]
             value = muladd(delta,delta,value)
         end
-        return KI.sub_group_reduce_add(value)
+        return subgroup_sum(value)
     end
 end
 
@@ -245,8 +245,8 @@ function point_probe_sweep!(dev, labels::Vector{Int32}, grouped::AbstractMatrix{
     register_width = d==96 && lanes in (32,64) ? lanes : 0
     if cooperative
         t = M.GEMM_TILE
-        shape = KI.MatrixShape(Float16,Float32,t,t,t,KI.SubgroupScope())
-        register_width != 0 && online_sums !== nothing && KI.supports(dev,shape) ||
+        shape = M.MatrixShape(Float16,Float32,t,t,t,M.SubgroupScope())
+        register_width != 0 && online_sums !== nothing && M.supports(dev,shape) ||
             throw(ArgumentError("cooperative point probes require 96 features, online sums and matrix support"))
     end
     buffers = M.Resource[]

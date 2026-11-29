@@ -60,8 +60,8 @@ function select_and_tally_streamed_ema!(labels,source,centers,start,active,route
         best,target = streamed_ema_minimum(row,route_slots,ranks,query_prefix,tile_prefix,ids,minima,probes,lane,width)
         stride = width÷Int32(2)
         while stride > 0
-            v = probe_shuffle_xor(best,stride)
-            j = probe_shuffle_xor(target,stride)
+            v = KI.shfl_xor(best,stride)
+            j = KI.shfl_xor(target,stride)
             if v < best || v == best && j < target
                 best,target = v,j
             end
@@ -123,8 +123,8 @@ function pointstream_ema_train!(dev, ds::Dataset{Matrix{Float32}}, labels::Vecto
         throw(ArgumentError("invalid file-order EMA dimensions"))
     all(in(1:k),labels) || throw(ArgumentError("file-order EMA needs a complete warm assignment"))
     tile = M.GEMM_TILE
-    shape = KI.MatrixShape(Float16,Float32,tile,tile,tile,KI.SubgroupScope())
-    KI.supports(dev,shape) && cansearchondevice(dev) && KI.supports_atomics(dev) ||
+    shape = M.MatrixShape(Float16,Float32,tile,tile,tile,M.SubgroupScope())
+    M.supports(dev,shape) && cansearchondevice(dev) && KI.supports_atomics(dev) ||
         throw(ArgumentError("file-order EMA requires cooperative matrices and device atomics"))
     score_out === nothing || (score_out[] = nothing)
     rows = 64*cld(window,64)

@@ -210,7 +210,7 @@ function follow_ema_cells!(homes, centers, anchors, near, d::Int32, k::Int32,
                 delta = centers[base+f]-anchors[at+f]
                 squared = muladd(delta,delta,squared)
             end
-            distance = KI.sub_group_reduce_add(squared)
+            distance = subgroup_sum(squared)
             if distance < best
                 nearest, best = candidate, distance
             end
@@ -283,13 +283,12 @@ function grouped_ema_train!(dev, labels, grouped::AbstractMatrix{Float16}, point
         center_groups.offsets[end]==k && length(center_groups.index)==k ||
         throw(DimensionMismatch("EMA points and centers must use the same cells"))
     tile = M.GEMM_TILE
-    shape = KI.MatrixShape(Float16,Float32,tile,tile,tile,KI.SubgroupScope())
-    KI.supports(dev,shape) && cansearchondevice(dev) && KI.supports_atomics(dev) ||
+    shape = M.MatrixShape(Float16,Float32,tile,tile,tile,M.SubgroupScope())
+    M.supports(dev,shape) && cansearchondevice(dev) && KI.supports_atomics(dev) ||
         throw(ArgumentError("grouped EMA requires cooperative matrices, subgroup reductions and atomics"))
     dp = cld(d,M.SGEMM_BK)*M.SGEMM_BK
     rows = cld(window,64)*64
-    combine_sums &= native_accumulation && is_vulkan_device(dev) &&
-                    KI.sub_group_size(dev)==64 && KI.supports_shuffle(dev,Int32)
+    combine_sums &= native_accumulation && KI.sub_group_size(dev)==64 && KI.supports_shuffle(dev,Int32)
     initial_counts = diff(center_groups.offsets)
     widest = maximum(sum(c->initial_counts[c],view(near,:,j)) for j in axes(near,2))
     capacity = min(k,2widest+64)

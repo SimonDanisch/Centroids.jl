@@ -4,7 +4,6 @@
 # first lane, while all lanes take part in each distance reduction.
 # The paired wave kernels run on Lava. Its pinned compiler exposes the XOR
 # shuffle intrinsic directly, before the KernelInterface override was added.
-@inline probe_shuffle_xor(value, mask) = M.Lava.subgroup_shuffle_xor(value, mask)
 
 @inline function insert_probe_distance!(gaps, choices, gap, at, count)
     one = Int32(1)
@@ -75,11 +74,11 @@ function point_probe_routes!(slots, ranks, counts, points, anchors, near, cell, 
                 b = y-anchors[i+Int32(32)]
                 c = z-anchors[i+Int32(64)]
                 gap = muladd(c,c,muladd(b,b,a*a))
-                gap += probe_shuffle_xor(gap,Int32(1))
-                gap += probe_shuffle_xor(gap,Int32(2))
-                gap += probe_shuffle_xor(gap,Int32(4))
-                gap += probe_shuffle_xor(gap,Int32(8))
-                gap += probe_shuffle_xor(gap,Int32(16))
+                gap += KI.shfl_xor(gap,Int32(1))
+                gap += KI.shfl_xor(gap,Int32(2))
+                gap += KI.shfl_xor(gap,Int32(4))
+                gap += KI.shfl_xor(gap,Int32(8))
+                gap += KI.shfl_xor(gap,Int32(16))
                 second = KI.shfl(gap,Int32(33))
                 if lane == one
                     insert_probe_distance!(gaps,choices,gap,at,count)
@@ -105,7 +104,7 @@ function point_probe_routes!(slots, ranks, counts, points, anchors, near, cell, 
     return
 end
 
-paired_point_probes(dev, lanes) = lanes==64 && is_vulkan_device(dev) && KI.supports_shuffle(dev,Float32)
+paired_point_probes(dev, lanes) = lanes==64 && KI.supports_shuffle(dev,Float32)
 
 function gather_probe_anchors!(packed,bias,anchors,near,cell,shortlist::Int32,columns::Int32)
     index = graphindex()
@@ -398,9 +397,9 @@ function reserve_cooperative_point_moves_wave!(targets,claims,labels,points,cent
         # Equal distances retain the earlier route, as in the serial scan.
         step=Int32(32)
         while step > 0
-            gap=probe_shuffle_xor(best,step)
-            other_route=probe_shuffle_xor(route,step)
-            other_center=probe_shuffle_xor(chosen,step)
+            gap=KI.shfl_xor(best,step)
+            other_route=KI.shfl_xor(route,step)
+            other_center=KI.shfl_xor(chosen,step)
             if gap < best || (gap == best && other_route < route)
                 best,chosen,route=gap,other_center,other_route
             end

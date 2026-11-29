@@ -377,9 +377,9 @@ end
             points16 = Float16.(points[:,1:917])
             local_ds = CT.Dataset("online cells",Float32.(points16))
             local_k = 11
-            shape = CT.KI.MatrixShape(Float16,Float32,Mantle.GEMM_TILE,Mantle.GEMM_TILE,
-                                      Mantle.GEMM_TILE,CT.KI.SubgroupScope())
-            for fused in (CT.KI.supports(dev,shape) ? (false,true) : (false,))
+            shape = Mantle.MatrixShape(Float16,Float32,Mantle.GEMM_TILE,Mantle.GEMM_TILE,
+                                      Mantle.GEMM_TILE,Mantle.SubgroupScope())
+            for fused in (Mantle.supports(dev,shape) ? (false,true) : (false,))
                 labels = Int32.(mod1.(1:CT.samples(local_ds),local_k))
                 coarse = Int32.(mod1.(1:length(labels),3))
                 centers = CT.randomcenters(local_ds,local_k; rng=Xoshiro(119))
@@ -398,7 +398,7 @@ end
                 @test history[end] < first(history)
                 @test history[end] ≈ CT.inertia(local_ds,labels,local_k) rtol=1e-11
             end
-            if CT.KI.supports(dev,shape)
+            if Mantle.supports(dev,shape)
                 centers = zeros(Float32,16,777)
                 centers[1,:] .= 1:size(centers,2)
                 expected = Int32.(777:-1:571)
@@ -457,8 +457,8 @@ end
     end
 
     tile = Mantle.GEMM_TILE
-    shape = CT.KI.MatrixShape(Float16,Float32,tile,tile,tile,CT.KI.SubgroupScope())
-    if CT.KI.supports(dev,shape) && CT.cansearchondevice(dev) && CT.KI.supports_atomics(dev)
+    shape = Mantle.MatrixShape(Float16,Float32,tile,tile,tile,Mantle.SubgroupScope())
+    if Mantle.supports(dev,shape) && CT.cansearchondevice(dev) && CT.KI.supports_atomics(dev)
         @testset "cooperative EMA searches every center tile and the final row window" begin
             k = 129
             centers = reshape(Float32.(0:k-1),1,k)
@@ -576,8 +576,8 @@ end
                                   probes=2,window=2,online_sums=move_sums)
             @test move_labels == Int32[1,2,2,2]
         end
-        probe_shape = CT.KI.MatrixShape(Float16,Float32,16,16,16,CT.KI.SubgroupScope())
-        if CT.KI.supports(dev,probe_shape) && CT.KI.sub_group_size(dev) in (32,64)
+        probe_shape = Mantle.MatrixShape(Float16,Float32,16,16,16,Mantle.SubgroupScope())
+        if Mantle.supports(dev,probe_shape) && CT.KI.sub_group_size(dev) in (32,64)
             @testset "cooperative probes preserve the fitted-mean move and tail rows" begin
                 tile_points = zeros(Float32,96,7)
                 tile_points[1,:] = Float32[0,0,5,5,8,8,8]
