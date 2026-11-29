@@ -15,7 +15,7 @@ julia --project=demo -e 'using Pkg; Pkg.instantiate(; allow_autoprecomp=false)'
 julia --project=demo demo/run.jl
 ```
 
-The demo creates 32,768 vectors, fits 64 centers, and independently recomputes the inertia from the resulting labels. The [demo project](demo/Project.toml) pins the GPU stack to public commits. Add `--profile` for warmed Mantle pass timings, or follow the [demo guide](demo/README.md) to run on one million public DEEP vectors.
+The demo creates 32,768 vectors, fits 64 centers, and independently recomputes the inertia from the resulting labels. The [demo project](demo/Project.toml) locks a reproducible set of public GPU dependencies. Add `--profile` for warmed Mantle pass timings, or follow the [demo guide](demo/README.md) to run on one million public DEEP vectors.
 
 ## What Mantle does
 

@@ -13,18 +13,14 @@ Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 Raycore = "afc56b53-c9a9-482a-a956-d1d800e05559"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
-# Keep the interdependent GPU packages on the same set of public revisions.
+# Match the VideoEdit stack while Mantle is preparing its first release.
 [sources]
-AcceleratedKernels = {url = "https://github.com/SimonDanisch/AcceleratedKernels.jl", rev = "733242d8d1c11a035c7a87c2e3247c23197f34fb"}
-Adapt = {url = "https://github.com/JuliaGPU/Adapt.jl", rev = "92e61285b1bb39d2f4ba7bed5eece2a6bfae7a89"}
+AcceleratedKernels = {url = "https://github.com/SimonDanisch/AcceleratedKernels.jl", rev = "d03e8df4c547b130bebd96c6b0c9b191ab64efa7"}
 Centroids = {path = ".."}
-GPUArrays = {url = "https://github.com/SimonDanisch/GPUArrays.jl", rev = "61e30cea215e93202261d3f0b38df991f36c9081"}
-KernelAbstractions = {url = "https://github.com/SimonDanisch/KernelAbstractions.jl", rev = "b3530d2e56ff5bec7c3ef4654a814a41b9b20665"}
-KernelInterface = {url = "https://github.com/SimonDanisch/KernelAbstractions.jl", rev = "b3530d2e56ff5bec7c3ef4654a814a41b9b20665", subdir = "lib/KernelInterface"}
-Lava = {url = "https://github.com/SimonDanisch/Lava.jl", rev = "68ab9fad67259de6ebcbe2b4ae58eb7ec45886d6"}
-Mantle = {url = "https://github.com/SimonDanisch/Mantle.jl", rev = "ad0ddb2b75873c7a1c0e6e490a104ef7d58686df"}
-Metal = {url = "https://github.com/SimonDanisch/Metal.jl", rev = "075a2ec0203c0dd1f9ece5c90b1ab1103b57947c"}
-Raycore = {url = "https://github.com/JuliaGeometry/Raycore.jl", rev = "a322adad6af3530f259652144dd70ee8c3ee0b92"}
+Lava = {url = "https://github.com/SimonDanisch/Lava.jl", rev = "607b414a300e09f2a7bbbee6f3de7aaf768d5e7f"}
+Mantle = {url = "https://github.com/SimonDanisch/Mantle.jl", rev = "645cc8a276c86fd9bfde48f04e4ea69a06118db4"}
+Metal = {url = "https://github.com/JuliaGPU/Metal.jl", rev = "main"}
 
 [compat]
+Raycore = "0.3"
 julia = "1.12"

@@ -13,11 +13,10 @@ julia --project=demo -e 'using Pkg; Pkg.instantiate(; allow_autoprecomp=false)'
 julia --project=demo demo/run.jl
 ```
 
-The project pins the interdependent GPU packages to public commits and loads
-Centroids from the checkout above it. KernelInterface comes from the
-`lib/KernelInterface` subdirectory of the pinned KernelAbstractions checkout.
-The [lockfile](Manifest.toml) records the dependency versions from Julia
-1.12.7. Julia needs network access to fetch the packages on the first install.
+The project loads Centroids from the checkout above it and uses the Mantle stack
+being prepared for release. Metal tracks upstream `main` and Raycore comes from
+the registered 0.3 release. The [lockfile](Manifest.toml) records the full set
+of dependencies for Julia 1.12.7. Julia needs network access on the first install.
 
 The default example generates a deterministic synthetic dataset and fits
 64 centers. [The script](run.jl) explicitly selects the recorded GPU

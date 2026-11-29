@@ -2,7 +2,7 @@
 
 julia_version = "1.12.7"
 manifest_format = "2.0"
-project_hash = "0a552113caa671376430d2a401bf7e49a398a283"
+project_hash = "25c6240099b361e81e784843e6063f61355d937a"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -24,20 +24,22 @@ uuid = "1520ce14-60c1-5f80-bbc7-55ef81b5835c"
 version = "0.4.5"
 
 [[deps.AcceleratedKernels]]
-deps = ["Adapt", "ArgCheck", "Atomix", "GPUArraysCore", "KernelAbstractions"]
-git-tree-sha1 = "dbf60b7d3acaeba9a3ee2c990fe759e75108533b"
-repo-rev = "733242d8d1c11a035c7a87c2e3247c23197f34fb"
+deps = ["Adapt", "ArgCheck", "Atomix", "GPUArraysCore", "KernelAbstractions", "PrecompileTools"]
+git-tree-sha1 = "005ae848bf03f6dd19619053ae89dc41b83757d2"
+repo-rev = "d03e8df4c547b130bebd96c6b0c9b191ab64efa7"
 repo-url = "https://github.com/SimonDanisch/AcceleratedKernels.jl"
 uuid = "6a4ca0a5-0e36-4168-a932-d9be78d558f1"
-version = "0.5.11"
+version = "0.5.13"
 
     [deps.AcceleratedKernels.extensions]
+    AMDGPUExt = "AMDGPU"
     CUDACoreExt = "CUDACore"
     MetalExt = "Metal"
     OpenCLExt = "OpenCL"
     oneAPIExt = "oneAPI"
 
     [deps.AcceleratedKernels.weakdeps]
+    AMDGPU = "21141c5a-9bdb-4563-92ae-f87d6854732e"
     CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
     CUDACore = "bd0ed864-bdfe-4181-a5ed-ce625a5fdea2"
     Metal = "dde4c033-4e86-420c-a63e-0dd931031962"
@@ -70,11 +72,9 @@ version = "0.1.46"
 
 [[deps.Adapt]]
 deps = ["LinearAlgebra"]
-git-tree-sha1 = "dee8388a9bec89c8713ad176f96960ae2f98598a"
-repo-rev = "92e61285b1bb39d2f4ba7bed5eece2a6bfae7a89"
-repo-url = "https://github.com/JuliaGPU/Adapt.jl"
+git-tree-sha1 = "eec8a0ad4e4b673afba213931504c360fffb8f97"
 uuid = "79e6a3ab-5dfb-504d-930d-738a2a938a0e"
-version = "4.7.4"
+version = "4.8.0"
 weakdeps = ["SparseArrays", "StaticArrays"]
 
     [deps.Adapt.extensions]
@@ -288,9 +288,9 @@ version = "0.8.6"
 
 [[deps.Fontconfig_jll]]
 deps = ["Artifacts", "Bzip2_jll", "Expat_jll", "FreeType2_jll", "JLLWrappers", "Libdl", "Libuuid_jll", "Zlib_jll"]
-git-tree-sha1 = "e1e9ba3a8f5d71e6ae698f138a1362aeabb42e9f"
+git-tree-sha1 = "8de1957ed91ce3a9b03882a5759c151929a9aa06"
 uuid = "a3f928ae-7b40-5064-980b-68af3947d34b"
-version = "2.18.3+0"
+version = "2.18.4+0"
 
 [[deps.FreeType2_jll]]
 deps = ["Artifacts", "Bzip2_jll", "JLLWrappers", "Libdl", "Zlib_jll"]
@@ -318,11 +318,9 @@ version = "3.5.1+0"
 
 [[deps.GPUArrays]]
 deps = ["AcceleratedKernels", "Adapt", "GPUArraysCore", "KernelAbstractions", "LLVM", "LinearAlgebra", "Printf", "Random", "Reexport", "ScopedValues", "Serialization", "SparseArrays", "Statistics"]
-git-tree-sha1 = "0b53b7935325fcfecb52fad513dae05650a76ddf"
-repo-rev = "61e30cea215e93202261d3f0b38df991f36c9081"
-repo-url = "https://github.com/SimonDanisch/GPUArrays.jl"
+git-tree-sha1 = "1cd2703c11e873a60d0182b6806217a26d71d252"
 uuid = "0c68f7d7-f131-5f86-a1c3-88cf8149b2d7"
-version = "12.1.1"
+version = "12.2.0"
 
     [deps.GPUArrays.extensions]
     JLD2Ext = "JLD2"
@@ -332,15 +330,15 @@ version = "12.1.1"
 
 [[deps.GPUArraysCore]]
 deps = ["Adapt"]
-git-tree-sha1 = "0b2b3e8b8fb7c1f5ddbf498be2eb2b3b37c9c0ed"
+git-tree-sha1 = "f60436514e6d73f8ee069ae4ee0ff038fe96b69d"
 uuid = "46192b85-c4d5-4398-a991-12ede77f4527"
-version = "0.2.1"
+version = "0.2.2"
 
 [[deps.GPUCompiler]]
 deps = ["CompilerCaching", "ExprTools", "InteractiveUtils", "LLVM", "Libdl", "Logging", "PrecompileTools", "Preferences", "REPL", "ScopedValues", "TOML", "Tracy", "UUIDs", "tree_sitter_gcn_jll", "tree_sitter_llvm_jll", "tree_sitter_ptx_jll", "tree_sitter_spirv_jll"]
-git-tree-sha1 = "9bb654f2d3732e4f54b952078b27079d13572739"
+git-tree-sha1 = "86a7a1145e37319f48b32c987c0d767176f93a52"
 uuid = "61eb1bfa-7361-4325-ad38-22787b887f55"
-version = "2.22.0"
+version = "2.25.0"
 
     [deps.GPUCompiler.extensions]
     CthulhuExt = "Cthulhu"
@@ -352,13 +350,14 @@ version = "2.22.0"
     Highlights = "eafb193a-b7ab-5a9e-9068-77385905fa72"
     LLVMDowngrader_jll = "f52de702-fb25-5922-94ba-81dd59b07444"
     NVPTX_LLVM_Backend_jll = "ef6e0fe3-e6ef-59c0-bde6-4989574699e0"
+    NVVM = "423072a2-8eda-41a8-b560-ab106c23935b"
     SPIRV_LLVM_Backend_jll = "4376b9bf-cff8-51b6-bb48-39421dff0d0c"
     SPIRV_LLVM_Translator_jll = "4a5d46fc-d8cf-5151-a261-86b458210efb"
 
 [[deps.GPUToolbox]]
-git-tree-sha1 = "a380d7a5bf9be3fb1e85344c683bab446f4861c0"
+git-tree-sha1 = "c3bd8bfb62b4d9d6d23b33bb9b2f37fcb40cffea"
 uuid = "096a3bc2-3ced-46d0-87f4-dd12716f4bfc"
-version = "3.5.1"
+version = "3.7.0"
 
 [[deps.GeometryBasics]]
 deps = ["EarCut_jll", "LinearAlgebra", "PrecompileTools", "Random", "StaticArrays"]
@@ -448,15 +447,14 @@ uuid = "ac6e5ff7-fb65-4e79-a425-ec3bc9c03011"
 version = "1.12.0"
 
 [[deps.KernelAbstractions]]
-deps = ["Adapt", "Atomix", "GPUCompiler", "GPUToolbox", "KernelInterface", "LLVM", "MacroTools", "PrecompileTools", "Printf", "Random", "Random123", "RandomNumbers", "SPIRVIntrinsics", "SPIRV_LLVM_Backend_jll", "SPIRV_Tools_jll", "StaticArraysCore", "UnsafeAtomics", "pocl_standalone_jll"]
-git-tree-sha1 = "73dc5589902f11a7a3186cc344edd75bcb996f90"
-repo-rev = "b3530d2e56ff5bec7c3ef4654a814a41b9b20665"
-repo-url = "https://github.com/SimonDanisch/KernelAbstractions.jl"
+deps = ["Adapt", "Atomix", "GPUCompiler", "GPUToolbox", "KernelInterface", "LLVM", "MacroTools", "PrecompileTools", "Printf", "Random", "Random123", "RandomNumbers", "SPIRVIntrinsics", "SPIRV_LLVM_Backend_jll", "SPIRV_Tools_jll", "StaticArraysCore", "ThreadTeams", "UnsafeAtomics", "pocl_standalone_jll"]
+git-tree-sha1 = "33ee3c9dc4b275a979c8b1ce90b912d70be35ea7"
 uuid = "63c18a36-062a-441e-b654-da1e3ab1ce7c"
-version = "0.10.5"
+version = "0.10.8"
 
     [deps.KernelAbstractions.extensions]
     AMDGPUExt = "AMDGPU"
+    EnzymeExt = "EnzymeCore"
     LinearAlgebraExt = "LinearAlgebra"
     MetalExt = "Metal"
     SparseArraysExt = "SparseArrays"
@@ -465,6 +463,7 @@ version = "0.10.5"
 
     [deps.KernelAbstractions.weakdeps]
     AMDGPU = "21141c5a-9bdb-4563-92ae-f87d6854732e"
+    EnzymeCore = "f151be2c-9106-41f4-ab19-57ee4f262869"
     LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
     Metal = "dde4c033-4e86-420c-a63e-0dd931031962"
     SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
@@ -472,22 +471,22 @@ version = "0.10.5"
     oneAPI = "8f75cd03-7ff8-4ecb-9b8f-daf728133b1b"
 
 [[deps.KernelInterface]]
-git-tree-sha1 = "ffdcfeb6816386524b63b27b419aeac78ee8f080"
-repo-rev = "b3530d2e56ff5bec7c3ef4654a814a41b9b20665"
-repo-subdir = "lib/KernelInterface"
-repo-url = "https://github.com/SimonDanisch/KernelAbstractions.jl"
+git-tree-sha1 = "186547df6de1058ff20eef84c9aeb41368a18d6e"
 uuid = "4ee993da-d684-4d17-a7dd-4e58e78d92bf"
-version = "0.4.5"
+version = "0.4.7"
 
 [[deps.LLVM]]
 deps = ["CEnum", "LLVMExtra_jll", "Libdl", "PrecompileTools", "Preferences", "Printf", "ScopedValues", "Unicode"]
-git-tree-sha1 = "41c2ce7ec5a14c89b93dc6a5853bf2a91d7a8583"
+git-tree-sha1 = "01951b59532e21e6310e37910191d3f76008a76d"
 uuid = "929cbde3-209d-540e-8aea-75f648917ca0"
-version = "10.4.3"
-weakdeps = ["BFloat16s"]
+version = "10.7.0"
 
     [deps.LLVM.extensions]
     BFloat16sExt = "BFloat16s"
+
+    [deps.LLVM.weakdeps]
+    BFloat16s = "ab4f0b2a-ad5b-11e8-123f-65d77653426b"
+    LLVMGPU_jll = "a5c41ef1-0fc2-5e62-838b-0d6f5f7d5115"
 
 [[deps.LLVMDowngrader_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl", "Zlib_jll", "Zstd_jll"]
@@ -497,9 +496,9 @@ version = "0.12.2+0"
 
 [[deps.LLVMExtra_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl", "TOML"]
-git-tree-sha1 = "39def0b4521e0ef2bf26960d8965729f496bb4ec"
+git-tree-sha1 = "7ea32dbedca77131950748e146358d696ca3d98f"
 uuid = "dad2f222-ce93-54a1-a47d-0025e8a3acab"
-version = "0.0.56+0"
+version = "0.0.60+0"
 
 [[deps.LLVMOpenMP_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -525,12 +524,22 @@ uuid = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
 version = "1.4.1"
 
 [[deps.Lava]]
-deps = ["Adapt", "Atomix", "GPUArrays", "GPUCompiler", "GeometryBasics", "KernelAbstractions", "KernelInterface", "LLVM", "PrecompileTools", "Raycore", "SPIRV_LLVM_Backend_jll", "SPIRV_Tools_jll", "Serialization", "StaticArrays", "UnsafeAtomics", "Vulkan"]
-git-tree-sha1 = "ffa83d804bb91824abd21959115db9de24d8a047"
-repo-rev = "68ab9fad67259de6ebcbe2b4ae58eb7ec45886d6"
+deps = ["Adapt", "Atomix", "GPUArrays", "GPUCompiler", "GeometryBasics", "KernelAbstractions", "KernelInterface", "LLVM", "PrecompileTools", "SPIRV_Tools_jll", "Serialization", "StaticArrays", "UnsafeAtomics", "Vulkan"]
+git-tree-sha1 = "99df69144c026fdc3bbb974c01240a77459a9093"
+repo-rev = "607b414a300e09f2a7bbbee6f3de7aaf768d5e7f"
 repo-url = "https://github.com/SimonDanisch/Lava.jl"
 uuid = "3a680b1f-cb25-4bee-9cf7-bc880b76dc8c"
 version = "0.1.0"
+weakdeps = ["BFloat16s", "Metal"]
+
+    [deps.Lava.extensions]
+    LavaMetalExt = ["Metal", "BFloat16s"]
+
+[[deps.LazyJLLWrappers]]
+deps = ["Artifacts", "Libdl", "Pkg", "Preferences", "TOML"]
+git-tree-sha1 = "4753919f2a12d14862eab9e4e4cfa2ed08af48d3"
+uuid = "21706172-204c-4d4f-5420-656854206f44"
+version = "1.2.7"
 
 [[deps.LibCURL]]
 deps = ["LibCURL_jll", "MozillaCACerts_jll"]
@@ -580,10 +589,10 @@ uuid = "7e76a0d4-f3c7-5321-8279-8d96eeed0f29"
 version = "1.7.1+1"
 
 [[deps.Libiconv_jll]]
-deps = ["Artifacts", "JLLWrappers", "Libdl"]
-git-tree-sha1 = "be484f5c92fad0bd8acfef35fe017900b0b73809"
+deps = ["Artifacts", "LazyJLLWrappers", "Libdl"]
+git-tree-sha1 = "7b395350a0ba7cf31fd533af9f59ebc8eb144e08"
 uuid = "94ce4f54-9a6c-5748-9c1c-f9c7231a4531"
-version = "1.18.0+0"
+version = "1.18.1"
 
 [[deps.Libmount_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -617,9 +626,9 @@ uuid = "1914dd2f-81c6-5fcd-8719-6d5c9610ff09"
 version = "0.5.16"
 
 [[deps.Mantle]]
-deps = ["AcceleratedKernels", "Adapt", "Atomix", "ColorTypes", "FileWatching", "GLFW", "GPUArrays", "GPUArraysCore", "GPUCompiler", "GPUToolbox", "GeometryBasics", "KernelAbstractions", "KernelInterface", "LLVM", "Lava", "Libdl", "LinearAlgebra", "Metal", "Mmap", "PrecompileTools", "Raycore", "SPIRV_Tools_jll", "Serialization", "StaticArrays", "UnsafeAtomics", "Vulkan"]
-git-tree-sha1 = "0ed4589dff144517451c8090d4c7fe03a6b7ee1e"
-repo-rev = "ad0ddb2b75873c7a1c0e6e490a104ef7d58686df"
+deps = ["AcceleratedKernels", "Adapt", "Atomix", "BFloat16s", "ColorTypes", "FileWatching", "GLFW", "GPUArrays", "GPUArraysCore", "GPUCompiler", "GPUToolbox", "GeometryBasics", "KernelAbstractions", "KernelInterface", "LLVM", "Lava", "Libdl", "LinearAlgebra", "Metal", "Mmap", "PrecompileTools", "Raycore", "SPIRV_Tools_jll", "Serialization", "StaticArrays", "UnsafeAtomics", "Vulkan"]
+git-tree-sha1 = "77eb0818a163e713a3733dc366144d371937bebb"
+repo-rev = "645cc8a276c86fd9bfde48f04e4ea69a06118db4"
 repo-url = "https://github.com/SimonDanisch/Mantle.jl"
 uuid = "8f4c1f2e-6a3d-4b71-9c05-2e7d8a1b6f34"
 version = "0.1.0"
@@ -636,19 +645,17 @@ uuid = "d6f4376e-aef5-505a-96c1-9c027394607a"
 version = "1.11.0"
 
 [[deps.Metal]]
-deps = ["AbstractFFTs", "Adapt", "BFloat16s", "CEnum", "CodecBzip2", "Crayons", "ExprTools", "GPUArrays", "GPUCompiler", "GPUToolbox", "KernelInterface", "LLVM", "LLVMDowngrader_jll", "LinearAlgebra", "ObjectiveC", "PrecompileTools", "Preferences", "PrettyTables", "Printf", "Random", "Random123", "RandomNumbers", "Reexport", "SHA", "ScopedValues", "Statistics", "UUIDs", "UnsafeAtomics"]
-git-tree-sha1 = "6720da39c3e768225bfab57292fb9d1695f8cd14"
-repo-rev = "075a2ec0203c0dd1f9ece5c90b1ab1103b57947c"
-repo-url = "https://github.com/SimonDanisch/Metal.jl"
+deps = ["AbstractFFTs", "Adapt", "BFloat16s", "CEnum", "CodecBzip2", "Crayons", "GPUArrays", "GPUCompiler", "GPUToolbox", "KernelAbstractions", "KernelInterface", "LLVM", "LLVMDowngrader_jll", "LinearAlgebra", "ObjectiveC", "PrecompileTools", "Preferences", "PrettyTables", "Printf", "Random", "Random123", "RandomNumbers", "Reexport", "SHA", "ScopedValues", "Statistics", "UUIDs", "UnsafeAtomics"]
+git-tree-sha1 = "65c25f2c1a3fc94d5d3fcfe4e33deb4eda48b5f2"
+repo-rev = "main"
+repo-url = "https://github.com/JuliaGPU/Metal.jl"
 uuid = "dde4c033-4e86-420c-a63e-0dd931031962"
-version = "1.12.0-DEV"
+version = "1.12.1"
 
     [deps.Metal.extensions]
-    KernelAbstractionsExt = "KernelAbstractions"
     SpecialFunctionsExt = "SpecialFunctions"
 
     [deps.Metal.weakdeps]
-    KernelAbstractions = "63c18a36-062a-441e-b654-da1e3ab1ce7c"
     SpecialFunctions = "276daf66-3868-5448-9aa4-cd146d93841b"
 
 [[deps.Mmap]]
@@ -686,9 +693,9 @@ uuid = "458c3c95-2e84-50aa-8efc-19380b2a3a95"
 version = "3.5.6+0"
 
 [[deps.OrderedCollections]]
-git-tree-sha1 = "b079a6affebde167dad8ffe0d670b53917fbcb68"
+git-tree-sha1 = "94ba93778373a53bfd5a0caaf7d809c445292ff4"
 uuid = "bac558e1-5e72-5ebc-8fee-abe8a469f55d"
-version = "2.0.3"
+version = "1.8.2"
 
 [[deps.PCRE2_jll]]
 deps = ["Artifacts", "Libdl"]
@@ -718,9 +725,9 @@ weakdeps = ["REPL"]
 
 [[deps.PrecompileTools]]
 deps = ["Preferences"]
-git-tree-sha1 = "edbeefc7a4889f528644251bdb5fc9ab5348bc2c"
+git-tree-sha1 = "1e697ad6f68af89cd3651bbe9b4a7b5d800adf5a"
 uuid = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
-version = "1.3.4"
+version = "1.4.0"
 
 [[deps.Preferences]]
 deps = ["TOML"]
@@ -774,8 +781,6 @@ version = "1.6.0"
 [[deps.Raycore]]
 deps = ["AcceleratedKernels", "Adapt", "Atomix", "GPUArraysCore", "GeometryBasics", "KernelAbstractions", "LinearAlgebra", "Random", "StaticArrays", "Statistics"]
 git-tree-sha1 = "2d89ddf2d007a8be43205b09e53e7798c75a7472"
-repo-rev = "a322adad6af3530f259652144dd70ee8c3ee0b92"
-repo-url = "https://github.com/JuliaGeometry/Raycore.jl"
 uuid = "afc56b53-c9a9-482a-a956-d1d800e05559"
 version = "0.3.0"
 
@@ -810,9 +815,9 @@ version = "3.9.0+2"
 
 [[deps.SPIRVIntrinsics]]
 deps = ["GPUToolbox", "LLVM", "UnsafeAtomics"]
-git-tree-sha1 = "2ee2b6f667d53d1f03079ce7179f7de7ef5058b7"
+git-tree-sha1 = "256191e2f38cb523bcd8d716f1202915faed4aa2"
 uuid = "71d1d633-e7e8-4a92-83a1-de8814b09ba8"
-version = "1.6.0"
+version = "1.6.1"
 
     [deps.SPIRVIntrinsics.extensions]
     SPIRVIntrinsicsSIMDExt = "SIMD"
@@ -863,9 +868,9 @@ version = "1.12.0"
 
 [[deps.StaticArrays]]
 deps = ["LinearAlgebra", "PrecompileTools", "Random", "StaticArraysCore"]
-git-tree-sha1 = "8a8a52f887f38d44014e24ee46b8a7311c625f6d"
+git-tree-sha1 = "c8bf24c3f713c724e7bceaf9d0bb6729dbd3c8cc"
 uuid = "90137ffa-7385-5640-81b9-e52037218182"
-version = "1.9.24"
+version = "1.9.25"
 
     [deps.StaticArrays.extensions]
     StaticArraysChainRulesCoreExt = "ChainRulesCore"
@@ -943,6 +948,18 @@ version = "1.10.0"
 deps = ["InteractiveUtils", "Logging", "Random", "Serialization"]
 uuid = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 version = "1.11.0"
+
+[[deps.ThreadTeams]]
+deps = ["ScopedValues"]
+git-tree-sha1 = "8c7b37db670022a04816602587e99f27ee321f40"
+uuid = "100744f9-5cbb-42a9-938e-f15a20f71997"
+version = "2.0.0"
+
+    [deps.ThreadTeams.extensions]
+    ThreadTeamsEnzymeCoreExt = "EnzymeCore"
+
+    [deps.ThreadTeams.weakdeps]
+    EnzymeCore = "f151be2c-9106-41f4-ab19-57ee4f262869"
 
 [[deps.Tracy]]
 deps = ["ExprTools", "LibTracyClient_jll", "Libdl"]
@@ -1135,9 +1152,9 @@ version = "1.3.1+2"
 
 [[deps.Zstd_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
-git-tree-sha1 = "446b23e73536f84e8037f5dce465e92275f6a308"
+git-tree-sha1 = "576e03404e47aaeb64557d3054d5daef9de85dc2"
 uuid = "3161d3a3-bdf6-5164-811a-617609db77b4"
-version = "1.5.7+1"
+version = "1.5.7+2"
 
 [[deps.libblastrampoline_jll]]
 deps = ["Artifacts", "Libdl"]
@@ -1168,9 +1185,9 @@ version = "17.7.0+0"
 
 [[deps.pocl_standalone_jll]]
 deps = ["Artifacts", "Hwloc_jll", "JLLWrappers", "Libdl", "SLEEF_jll", "Zstd_jll"]
-git-tree-sha1 = "305f3b390a68ab4297626cbe7eeaea88869e2cc0"
+git-tree-sha1 = "810c85e4c782dabe1f43cc43e3b9961265194d4d"
 uuid = "54f56a70-6062-5590-a942-1226658f6c83"
-version = "7.2.3+8"
+version = "7.2.3+9"
 
 [[deps.tree_sitter_gcn_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
