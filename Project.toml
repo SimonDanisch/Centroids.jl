@@ -1,0 +1,30 @@
+name = "Centroids"
+uuid = "3b0c6f1e-7d4a-4e52-9b8a-5f2e1c7d9a41"
+version = "0.1.0"
+authors = ["Simon Danisch and contributors"]
+
+[deps]
+KernelInterface = "4ee993da-d684-4d17-a7dd-4e58e78d92bf"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Mantle = "8f4c1f2e-6a3d-4b71-9c05-2e7d8a1b6f34"
+Mmap = "a63ad114-7e13-5084-954f-fe012c677804"
+NearestNeighbors = "b8a86587-4115-5ab1-83bc-aa920d37bbce"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
+
+[compat]
+KernelInterface = "0.4.5"
+LinearAlgebra = "1.12"
+Mantle = "0.1"
+Mmap = "1.11"
+NearestNeighbors = "0.4"
+Random = "1.11"
+StaticArrays = "1.9"
+Test = "1.11"
+julia = "1.12"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]

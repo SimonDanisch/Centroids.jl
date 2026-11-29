@@ -1,0 +1,30 @@
+[deps]
+AcceleratedKernels = "6a4ca0a5-0e36-4168-a932-d9be78d558f1"
+Adapt = "79e6a3ab-5dfb-504d-930d-738a2a938a0e"
+Centroids = "3b0c6f1e-7d4a-4e52-9b8a-5f2e1c7d9a41"
+GPUArrays = "0c68f7d7-f131-5f86-a1c3-88cf8149b2d7"
+KernelAbstractions = "63c18a36-062a-441e-b654-da1e3ab1ce7c"
+KernelInterface = "4ee993da-d684-4d17-a7dd-4e58e78d92bf"
+Lava = "3a680b1f-cb25-4bee-9cf7-bc880b76dc8c"
+Mantle = "8f4c1f2e-6a3d-4b71-9c05-2e7d8a1b6f34"
+Metal = "dde4c033-4e86-420c-a63e-0dd931031962"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+Raycore = "afc56b53-c9a9-482a-a956-d1d800e05559"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+# Keep the interdependent GPU packages on the same set of public revisions.
+[sources]
+AcceleratedKernels = {url = "https://github.com/SimonDanisch/AcceleratedKernels.jl", rev = "733242d8d1c11a035c7a87c2e3247c23197f34fb"}
+Adapt = {url = "https://github.com/JuliaGPU/Adapt.jl", rev = "92e61285b1bb39d2f4ba7bed5eece2a6bfae7a89"}
+Centroids = {path = ".."}
+GPUArrays = {url = "https://github.com/SimonDanisch/GPUArrays.jl", rev = "61e30cea215e93202261d3f0b38df991f36c9081"}
+KernelAbstractions = {url = "https://github.com/SimonDanisch/KernelAbstractions.jl", rev = "b3530d2e56ff5bec7c3ef4654a814a41b9b20665"}
+KernelInterface = {url = "https://github.com/SimonDanisch/KernelAbstractions.jl", rev = "b3530d2e56ff5bec7c3ef4654a814a41b9b20665", subdir = "lib/KernelInterface"}
+Lava = {url = "https://github.com/SimonDanisch/Lava.jl", rev = "68ab9fad67259de6ebcbe2b4ae58eb7ec45886d6"}
+Mantle = {url = "https://github.com/SimonDanisch/Mantle.jl", rev = "ad0ddb2b75873c7a1c0e6e490a104ef7d58686df"}
+Metal = {url = "https://github.com/SimonDanisch/Metal.jl", rev = "075a2ec0203c0dd1f9ece5c90b1ab1103b57947c"}
+Raycore = {url = "https://github.com/JuliaGeometry/Raycore.jl", rev = "32499dd6501ea6f405594d6f1f58b082858b4c1d"}
+
+[compat]
+julia = "1.12"
