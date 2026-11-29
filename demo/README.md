@@ -1,10 +1,7 @@
 # Centroids on Mantle
 
-Run this headless demo with Julia 1.12. Mantle uses Metal on Apple silicon with
-macOS 15 or later. On Linux and Windows, install a Vulkan compute driver.
-
-From the Centroids repository root, instantiate the demo project once and run
-the script.
+With Julia 1.12, run these commands from the Centroids repository root. Mantle
+selects the GPU backend automatically.
 
 ```sh
 julia --project=demo -e 'using Pkg; Pkg.instantiate(; allow_autoprecomp=false)'
