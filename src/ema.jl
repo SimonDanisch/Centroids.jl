@@ -16,14 +16,14 @@ function gather_ema_batch!(tile, source, order, start, valid, final, d::Int32, r
     return
 end
 
-function ema_bias!(bias, centers, d::Int32, k::Int32, padded::Int32)
+function ema_bias!(bias, centers, d::Int32, k::Int32, padded::Int32, ::Val{T}) where {T}
     j = graphindex()
     j <= padded || return
     @inbounds if j <= k
         base = (j-Int32(1))*d
-        sum = 0.0
+        sum = zero(T)
         for f in Int32(1):d
-            sum += abs2(Float64(centers[base+f]))
+            sum += abs2(T(centers[base+f]))
         end
         bias[j] = Float32(sum)
     else
@@ -412,6 +412,7 @@ function ema_train!(dev, ds::Dataset{Matrix{Float32}}, initial::Matrix{Float32};
     rows = cld(batch,bm)*bm
     kp = cld(k,bn)*bn
     dp = cld(d,M.SGEMM_BK)*M.SGEMM_BK
+    bias_precision = Val(KI.supports_float64(dev) ? Float64 : Float32)
     padded = zeros(Float32,dp,kp)
     padded[1:d,1:k] = initial
     centers = M.Buffer(dev,padded)
@@ -456,7 +457,7 @@ function ema_train!(dev, ds::Dataset{Matrix{Float32}}, initial::Matrix{Float32};
             gap_batch = revival === nothing ? nothing : revival.gap_batch
             M.dispatch!(g,clear_child_sums!, (sums,counts,Int32(dp*k),Int32(k),Int32(threads),axis_batch,gap_batch),threads)
             M.dispatch!(g,gather_ema_batch!, (tile,source,order,start,valid,final,Int32(d),Int32(rows),Int32(rows*dp)),rows*dp)
-            M.dispatch!(g,ema_bias!, (bias,centers,Int32(dp),Int32(k),Int32(kp)),kp)
+            M.dispatch!(g,ema_bias!, (bias,centers,Int32(dp),Int32(k),Int32(kp),bias_precision),kp)
             if cooperative
                 queries = M.Transient.Buffer(g,Float16,rows,dp)
                 codebook = M.Transient.Buffer(g,Float16,dp,kp)

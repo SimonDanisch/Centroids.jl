@@ -4,11 +4,11 @@
 
 Centroids groups embeddings and other numerical vectors into `k` clusters. A fit returns one cluster label per vector and reports inertia, the sum of squared distances to the cluster centers. You can recover the centers from the labels.
 
-Centroids fits datasets in memory and can stream dense vectors from disk when they exceed GPU memory. The streamed path reuses upload buffers and replays recorded Vulkan compute graphs. Cooperative matrix operations evaluate distances in batches, and the GPU accumulates cluster updates. That pipeline clustered **500 million 96-dimensional vectors (192 GB)** on a single Radeon RX 7900 XTX with 24 GB of VRAM.
+Centroids fits datasets in memory and can stream dense vectors from disk when they exceed GPU memory. The streamed path reuses upload buffers and replays recorded Mantle compute graphs. On hardware with the required matrix and atomic operations, the GPU batches distance calculations and accumulates cluster updates. That pipeline clustered **500 million 96-dimensional vectors (192 GB)** on a single Radeon RX 7900 XTX with 24 GB of VRAM.
 
 ## Run the demo
 
-Use Julia 1.12 and a Vulkan compute driver. From the repository root, run:
+Use Julia 1.12. The demo uses Mantle's default device, including native Metal on Apple silicon. Run it from the repository root.
 
 ```sh
 julia --project=demo -e 'using Pkg; Pkg.instantiate(; allow_autoprecomp=false)'
@@ -22,7 +22,7 @@ The demo creates 32,768 vectors, fits 64 centers, and independently recomputes t
 ```mermaid
 flowchart LR
     file["Float32 sample file"] --> windows["Reusable window buffers"]
-    windows --> mantle_plan["Recorded Mantle Vulkan graph"]
+    windows --> mantle_plan["Recorded Mantle compute graph"]
     state["Resident centers and labels"] <--> mantle_plan
     mantle_plan --> output["Final labels and cluster sums"]
 ```
@@ -41,7 +41,7 @@ using Centroids, Mantle
 # One sample per column, one feature per row.
 points = rand(Float32, 96, 20_000)
 data = Centroids.Dataset("embeddings", points)
-device = Mantle.Device(Mantle.VulkanAPI())
+device = Mantle.Device()
 
 k = 128
 fit = Centroids.solve(device, data, k; seconds = 10, seed = 42)
@@ -52,7 +52,7 @@ Centroids.clustercenters(data, fit.labels, k)       # 96 × 128 Float32 matrix
 Centroids.inertia(data, fit.labels, k)               # recompute from the labels
 ```
 
-`solve` is the in-memory entry point. It selects candidate providers based on the input, including Mantle's Vulkan assignment, a CPU k-d tree for low-dimensional data, and a sparse CPU path. The time budget is soft because a started pass completes. Pass `labels = fit.labels` to start from an existing assignment.
+`solve` is the in-memory entry point. It selects candidate providers based on the input, including Mantle's GPU assignment, a CPU k-d tree for low-dimensional data, and a sparse CPU path. The time budget is soft because a started pass completes. Pass `labels = fit.labels` to start from an existing assignment.
 
 For file-backed dense inputs, [`Centroids.grow`](src/large.jl) starts with a smaller clustering and refines it in windows. Its `workspace` keyword stores candidate lists on disk. The package also includes streamed GPU training and refinement routines for larger runs.
 
@@ -71,6 +71,12 @@ Both runs used the same starting centers, 20 epochs and batches of 16,384 rows. 
 
 ## Development
 
-After instantiating the demo project, run `julia --project=demo test/runtests.jl`. The suite checks the Vulkan paths against host calculations and exercises incomplete streaming windows.
+After instantiating the demo project, run `julia --project=demo test/runtests.jl`. The suite uses Mantle's default device, checks GPU results against host calculations, and tests incomplete streaming windows. It enables additional checks when the device supports the required operations.
+
+To test with Mesa Lavapipe on a Linux machine that also has a hardware GPU, select it for that process.
+
+```sh
+julia --project=demo -e 'using Mantle; Mantle.defaultdevice!("lavapipe"); include("test/runtests.jl")'
+```
 
 [MIT License](LICENSE)

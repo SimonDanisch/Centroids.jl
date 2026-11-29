@@ -26,9 +26,12 @@ function profile_assignment(device, dataset, centers)
         end
         @printf("Warm assignment  %.2f ms wall per replay (median of %d)\n",
                 1000 * sort!(durations)[5], length(durations))
-        println("Mantle pass timings (median GPU time)")
-        for pass in Mantle.timings(assigner.plan)
-            isfinite(pass.gpu_ms) && @printf("  %-30s %8.3f ms\n", pass.name, pass.gpu_ms)
+        passes = filter(pass -> isfinite(pass.gpu_ms), Mantle.timings(assigner.plan))
+        if !isempty(passes)
+            println("Mantle pass timings (median GPU time)")
+            for pass in passes
+                @printf("  %-30s %8.3f ms\n", pass.name, pass.gpu_ms)
+            end
         end
     finally
         close(assigner)
@@ -46,10 +49,10 @@ function run_demo(args = ARGS)
     else
         Centroids.Dataset("deep_1M"; dir = only(paths)), 1_000, 25
     end
-    device = Mantle.Device(Mantle.VulkanAPI())
+    device = Mantle.Device()
     @printf("%s  ·  %d vectors  ·  %d features  ·  k = %d\n",
             dataset.name, size(dataset.points, 2), size(dataset.points, 1), clusters)
-    println("Fitting with Mantle's recorded Vulkan assignment")
+    println("Fitting with Mantle's recorded GPU assignment")
     result = Centroids.solve(device, dataset, clusters;
                              seconds = budget, seed = 42, provider = gpu_lister)
     verified = Centroids.inertia(dataset, result.labels, clusters)

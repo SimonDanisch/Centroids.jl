@@ -1,24 +1,31 @@
 canwarmondevice(dev) = false
+is_vulkan_device(dev) = false
 
 @static if isdefined(M, :atomicfloatadd)
     const native_float_atomic_add = M.atomicfloatadd
 else
     native_float_atomic_add(dev) = true
-
-    # The pinned Vulkan runtime enables this feature when the physical device advertises it.
-    function native_float_atomic_add(dev::M.LavaDevice)
-        physical = dev.physical_device
-        M.has_extension(physical, "VK_EXT_shader_atomic_float") || return false
-        features = M.supportedfeatures(physical, M.VK.PhysicalDeviceShaderAtomicFloatFeaturesEXT)
-        return features.shader_buffer_float_32_atomic_add
-    end
 end
 
-function canwarmondevice(dev::M.LavaDevice)
-    cansearchondevice(dev) && Float64 in KI.sub_group_reduce_add_types(dev) || return false
-    features = M.devicefeatures(dev.physical_device, M.VK.PhysicalDeviceVulkan12Features,
-                                (:shader_buffer_int_64_atomics,))
-    return features.shader_buffer_int_64_atomics
+@static if isdefined(M, :LavaDevice)
+    is_vulkan_device(::M.LavaDevice) = true
+
+    @static if !isdefined(M, :atomicfloatadd)
+        # Older Mantle versions enable this feature when the physical device advertises it.
+        function native_float_atomic_add(dev::M.LavaDevice)
+            physical = dev.physical_device
+            M.has_extension(physical, "VK_EXT_shader_atomic_float") || return false
+            features = M.supportedfeatures(physical, M.VK.PhysicalDeviceShaderAtomicFloatFeaturesEXT)
+            return features.shader_buffer_float_32_atomic_add
+        end
+    end
+
+    function canwarmondevice(dev::M.LavaDevice)
+        cansearchondevice(dev) && Float64 in KI.sub_group_reduce_add_types(dev) || return false
+        features = M.devicefeatures(dev.physical_device, M.VK.PhysicalDeviceVulkan12Features,
+                                    (:shader_buffer_int_64_atomics,))
+        return features.shader_buffer_int_64_atomics
+    end
 end
 
 function clear_warm_sums!(sums, counts, total, entries::Int32, k::Int32, threads::Int32,

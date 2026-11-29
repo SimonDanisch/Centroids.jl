@@ -2,9 +2,9 @@
 k-means for the lowest inertia, with the distance pass on a GPU through Mantle.
 
 Mantle GPU plans list nearby centers and stream dense batches through training,
-cluster sums, and refinement. GPU and host refinement both use `Float64` sums
-to match the challenge scorer. A CPU k-d tree can serve low-dimensional
-assignments, and sparse samples use a sparse CPU path.
+cluster sums, and refinement. The host scorer uses `Float64` sums. GPU
+refinement uses `Float64` where the device supports it. A CPU k-d tree can serve
+low-dimensional assignments, and sparse samples use a sparse CPU path.
 """
 module Centroids
 

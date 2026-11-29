@@ -78,4 +78,4 @@ The last runs below began from earlier fitted labels. These times measure indivi
 
 The five-million-cluster result followed several larger training and assignment runs. One stage trained for 12 epochs with batches of 1,638,400 rows, 12,500 center groups, and 128 probes per sample group, then ran three 256-probe assignment sweeps and two graph sweeps. Batching per-row candidates into cooperative matrix tiles later cut the 64-probe scan from 54 min 41 s to 10 min 53 s. The final verified score was 117,735,147.39 with all five million clusters nonempty.
 
-The [demo](../demo/README.md) exercises the recorded Vulkan assignment and can print per-pass timings on your machine. It includes a small generated dataset and a public one-million-vector case. [Challenge scorer and data downloader](https://github.com/cakedev0/the-inertia-challenge)
+The demo exercises Mantle's recorded GPU assignment and can print per-pass timings on your machine. It includes a small generated dataset and a public one-million-vector case. [Demo guide](../demo/README.md) · [Challenge scorer and data downloader](https://github.com/cakedev0/the-inertia-challenge)

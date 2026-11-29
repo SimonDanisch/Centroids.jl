@@ -105,7 +105,7 @@ function point_probe_routes!(slots, ranks, counts, points, anchors, near, cell, 
     return
 end
 
-paired_point_probes(dev, lanes) = lanes==64 && dev isa M.LavaDevice && KI.supports_shuffle(dev,Float32)
+paired_point_probes(dev, lanes) = lanes==64 && is_vulkan_device(dev) && KI.supports_shuffle(dev,Float32)
 
 function gather_probe_anchors!(packed,bias,anchors,near,cell,shortlist::Int32,columns::Int32)
     index = graphindex()

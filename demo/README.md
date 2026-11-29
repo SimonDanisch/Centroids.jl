@@ -1,8 +1,9 @@
 # Centroids on Mantle
 
-Run this demo with Julia 1.12 and an installed Vulkan compute driver. It uses
-Mantle's headless Vulkan path and opens no window. The recorded runs used
-Linux and an AMD Radeon RX 7900 XTX.
+Run this headless demo with Julia 1.12. On Apple silicon, Mantle uses Metal and
+the pinned Metal.jl version requires macOS 15 or later. On other platforms,
+Mantle uses Vulkan and needs a Vulkan compute driver. The published benchmark
+timings were measured on Linux with an AMD Radeon RX 7900 XTX.
 
 From the Centroids repository root, instantiate the demo project once and run
 the script.
@@ -30,11 +31,11 @@ Add `--profile` to time repeated assignment from those fitted centers.
 julia --project=demo demo/run.jl --profile
 ```
 
-The profiler prints the median wall time of nine warmed assignment passes
-and Mantle's GPU timings for the recorded passes. Wall time includes uploading
-the centers and reading back the labels. The demo checks that the replays
-produce identical assignments. The solver's initial wall time can include
-first-use compilation.
+The profiler prints the median wall time of nine warmed assignment passes.
+It also reports per-pass GPU timings when the backend provides timestamps.
+Wall time includes uploading the centers and reading back the labels. The demo
+checks that the replays produce identical assignments. The solver's initial
+wall time can include first-use compilation.
 
 ## Use a public benchmark dataset
 
@@ -48,8 +49,8 @@ julia --project=demo demo/run.jl --profile ./inertia-data
 ```
 
 This mode fits 1,000 centers with a 25-second soft solver budget. Downloading
-the dataset and compiling the Vulkan kernels add time to a first run. The
+the dataset and compiling the GPU kernels add time to a first run. The
 input file is about 384 MB.
 
 Run `julia --project=demo test/runtests.jl` from the repository root to check
-the package on the same Vulkan setup.
+the package on the same GPU setup.

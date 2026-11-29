@@ -505,7 +505,7 @@ function permute_cell_labels!(grouped, original, order, first, active, ::Val{to_
 end
 
 function can_permute_labels(dev, n)
-    dev isa M.LavaDevice && n >= 1<<24 || return false
+    is_vulkan_device(dev) && n >= 1<<24 || return false
     bytes = sizeof(Int32)*(n+(4<<22))
     return any(M.probe_device_memory_budget(dev)) do heap
         available = heap.budget > 0 ? heap.budget-heap.usage : heap.size

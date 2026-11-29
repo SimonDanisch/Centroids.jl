@@ -288,7 +288,7 @@ function grouped_ema_train!(dev, labels, grouped::AbstractMatrix{Float16}, point
         throw(ArgumentError("grouped EMA requires cooperative matrices, subgroup reductions and atomics"))
     dp = cld(d,M.SGEMM_BK)*M.SGEMM_BK
     rows = cld(window,64)*64
-    combine_sums &= native_accumulation && dev isa M.LavaDevice &&
+    combine_sums &= native_accumulation && is_vulkan_device(dev) &&
                     KI.sub_group_size(dev)==64 && KI.supports_shuffle(dev,Int32)
     initial_counts = diff(center_groups.offsets)
     widest = maximum(sum(c->initial_counts[c],view(near,:,j)) for j in axes(near,2))

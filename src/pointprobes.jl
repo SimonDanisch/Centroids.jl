@@ -279,7 +279,8 @@ function point_probe_sweep!(dev, labels::Vector{Int32}, grouped::AbstractMatrix{
         sums, counts, claims = if online_sums === nothing
             (nothing,nothing,nothing)
         else
-            sums = keep(device_matrix(dev,online_sums.sums))
+            coordinates = KI.supports_float64(dev) ? online_sums.sums : Float32.(online_sums.sums)
+            sums = keep(device_matrix(dev,coordinates))
             counts = keep(M.Buffer(dev,Int32.(online_sums.counts)))
             claims = keep(M.Buffer(dev,Int32,(k,)))
             M.dispatch!(packing,clearmoveclaims!, (claims,nothing,Int32(k)),k)

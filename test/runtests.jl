@@ -20,7 +20,7 @@ end
     rng = Xoshiro(7)
     points = clumps(rng, 6000, 24, 40)
     ds = CT.Dataset("clumps", points)
-    dev = Mantle.Device(Mantle.VulkanAPI())
+    dev = Mantle.Device()
     k = 70
     a = CT.Assigner(dev, ds, k)
 
@@ -562,6 +562,8 @@ end
                                   probe_center_groups,Int32[1 2; 2 1];probes=1,window=2,grouped_reader=probe_reader)
             @test probe_labels == Int32[1,2,3,4,4]
         end
+    end
+    if CT.cansearchondevice(dev) && CT.KI.supports_atomics(dev)
         @testset "point probes accept a move that improves both fitted means" begin
             move_points = reshape(Float32[0,5,8,8],1,:)
             move_labels = Int32[1,1,2,2]

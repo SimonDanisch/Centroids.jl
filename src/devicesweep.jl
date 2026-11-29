@@ -221,12 +221,14 @@ end
 
 """
 Apply only moves that won both cluster reservations. Their cluster pairs are
-disjoint, so the exact Float64 sums can be updated in parallel without any
-cluster seeing another move while its gain is checked.
+disjoint, so the sums can be updated in parallel without any cluster seeing
+another move while its gain is checked. Sums use Float64 unless the backend
+requires Float32.
 """
 function commitmoves!(labels, moved, sums, centers, counts, points, claims, targets, valid,
                       d::Int32, norms = nothing, claim_start = nothing, addition_weights = nothing)
     i = graphindex()
+    T = eltype(sums) === Float32 ? Float32 : Float64
     @inbounds begin
         i <= valid[1] || return
         claim = claim_start === nothing ? i : claim_start[1]+(i-Int32(1))
@@ -237,26 +239,26 @@ function commitmoves!(labels, moved, sums, centers, counts, points, claims, targ
         nb = counts[b]
         o = Int32(1)
         xa, xb, p = (a-o)*d, (b-o)*d, (i-o)*d
-        left = 0.0
-        right = 0.0
-        ia = 1.0 / Float64(na)
-        ib = nb == 0 ? 0.0 : 1.0 / Float64(nb)
+        left = zero(T)
+        right = zero(T)
+        ia = one(T) / T(na)
+        ib = nb == 0 ? zero(T) : one(T) / T(nb)
         for f in o:d
-            x = Float64(points[p+f])
-            left += abs2(x - reinterpret(Float64, sums[xa+f])*ia)
-            right += abs2(x - reinterpret(Float64, sums[xb+f])*ib)
+            x = T(points[p+f])
+            left += abs2(x - reinterpret(T, sums[xa+f])*ia)
+            right += abs2(x - reinterpret(T, sums[xb+f])*ib)
         end
-        leave = left * Float64(na) / Float64(na-o)
-        enter = right * Float64(nb) / Float64(nb+o)
+        leave = left * T(na) / T(na-o)
+        enter = right * T(nb) / T(nb+o)
         leave > enter || return
-        sa = 1.0 / Float64(na-o)
-        sb = 1.0 / Float64(nb+o)
+        sa = one(T) / T(na-o)
+        sb = one(T) / T(nb+o)
         norm_a = 0f0
         norm_b = 0f0
         for f in o:d
-            x = Float64(points[p+f])
-            from = reinterpret(Float64, sums[xa+f]) - x
-            to = reinterpret(Float64, sums[xb+f]) + x
+            x = T(points[p+f])
+            from = reinterpret(T, sums[xa+f]) - x
+            to = reinterpret(T, sums[xb+f]) + x
             sums[xa+f] = reinterpret(eltype(sums), from)
             sums[xb+f] = reinterpret(eltype(sums), to)
             a_mean = Float32(from*sa)
