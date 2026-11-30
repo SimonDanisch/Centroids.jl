@@ -6,7 +6,7 @@ Centroids groups embeddings and other numerical vectors into `k` clusters. A fit
 
 Centroids fits datasets in memory and can stream dense vectors from disk when they exceed GPU memory. The streamed path reuses upload buffers and replays recorded Mantle compute graphs. On hardware with the required matrix and atomic operations, the GPU batches distance calculations and accumulates cluster updates. That pipeline clustered **500 million 96-dimensional vectors (192 GB)** on a single Radeon RX 7900 XTX with 24 GB of VRAM.
 
-[Benchmark results](docs/inertia.md) · [Try MantleToolbox in your browser](https://simondanisch.github.io/MantleToolbox.jl/) · [See RayMakie path tracing](https://makie.org/website/blogposts/raytracing/)
+Mantle also powers MantleToolbox's GPU model runners, image filtering, and meshing. RayMakie brings GPU path tracing to Makie scenes, including custom lighting and materials written in Julia. [Benchmark results](docs/inertia.md) · [MantleToolbox](https://github.com/SimonDanisch/MantleToolbox.jl) · [Try the browser demos](https://simondanisch.github.io/MantleToolbox.jl/) · [RayMakie gallery](https://makie.org/website/blogposts/raytracing/)
 
 ## Run the demo
 
