@@ -1,12 +1,22 @@
 # The Inertia Challenge with Centroids and Mantle
 
-The [Inertia Challenge](https://cakedev0.github.io/the-inertia-challenge/) scores k-means assignments by inertia, the sum of squared distances to the fitted cluster means. Lower is better. The submitted artifact is an array of cluster labels for each requested cluster count. The official scorer recomputes the means and inertia from those labels and the dataset.
+Centroids clustered **500 million 96-dimensional vectors (192 GB)** on one Radeon RX 7900 XTX with 24 GB of VRAM. The GPU processed the data in windows using recorded Mantle compute graphs. The official scorer verified that the resulting inertia beat the published scores on all eight tasks for the 100-million- and 500-million-vector datasets at snapshot `db6f436`. [Score table](#results) · [Run the Julia demo](../demo/README.md) · [Inertia Challenge](https://cakedev0.github.io/the-inertia-challenge/)
+
+## Explore the GPU stack
+
+- **Mantle.jl** records the upload and compute passes for each reusable window slot. Centroids replays them as new rows arrive, with cluster state resident on the GPU. Mantle uses the same Julia graph API for compute, graphics, and ray tracing, with Vulkan and native Metal backends. [Mantle and its examples](https://github.com/SimonDanisch/Mantle.jl)
+- **MantleToolbox.jl** brings model runners, image filtering, and meshing to Mantle. In the WebGPU preview, click a point on an image to see SAM 2 segment it in your browser. [Try the WebGPU demos](https://simondanisch.github.io/MantleToolbox.jl/) · [Browse the packages](https://github.com/SimonDanisch/MantleToolbox.jl#packages)
+- **RayMakie** adds GPU path tracing to Makie scenes. Its black-hole demo compiles a custom Julia medium that bends light around the accretion disk. [RayMakie gallery and examples](https://makie.org/website/blogposts/raytracing/)
+
+[![A generated apple followed by three path-traced views of the mesh reconstructed by Hunyuan3D](https://raw.githubusercontent.com/SimonDanisch/Mantle.jl/7e4e30a4877de52eba191b3a9453a7dde8477b20/docs/assets/showcase/mantle-toolbox-hunyuan3d.jpg)](https://github.com/SimonDanisch/MantleToolbox.jl/tree/main/Hunyuan3DRunner)
+
+MantleToolbox reconstructs a mesh from an image with Hunyuan3D, and RayMakie renders it from new angles.
 
 ## Results
 
-The 100-million- and 500-million-vector datasets account for **93.77%** of the overall weight. The 500-million-vector file alone is **192 GB** of 96-dimensional Float32 vectors. These fits used one AMD Radeon RX 7900 XTX with 24 GB of VRAM, a Ryzen 9 7900X with 12 cores, and Vulkan on Linux.
+The 100-million- and 500-million-vector datasets account for **93.77%** of the overall weight. The fits used Vulkan on Linux with a Ryzen 9 7900X with 12 cores. The official scorer recomputes the cluster means and inertia from the submitted labels and the original Float32 data.
 
-The official scorer verified all 50 archived tasks and confirmed every cluster was nonempty. The results match or beat the published best on 48 tasks. Inserting those local scores into the leaderboard at snapshot `db6f436` projects first overall at 0.000000104%, compared with 0.05000% for the previous leader in the same projection. The public submission is pending. [Challenge leaderboard](https://cakedev0.github.io/the-inertia-challenge/) · [100M snapshot](https://raw.githubusercontent.com/cakedev0/the-inertia-challenge/db6f43687478e120dfaad65373d124e2bb181a3b/scores/deep_100M.jsonl) · [500M snapshot](https://raw.githubusercontent.com/cakedev0/the-inertia-challenge/db6f43687478e120dfaad65373d124e2bb181a3b/scores/deep_500M.jsonl)
+The official scorer verified all 50 archived tasks and confirmed every cluster was nonempty. The results match or beat the published best on 49 tasks. Inserting those local scores into the leaderboard at snapshot `db6f436` projects first overall. The one task above the published best is `rcv1` at eight clusters, where inertia is 0.000237% higher. [Current leaderboard](https://cakedev0.github.io/the-inertia-challenge/) · [100M snapshot](https://raw.githubusercontent.com/cakedev0/the-inertia-challenge/db6f43687478e120dfaad65373d124e2bb181a3b/scores/deep_100M.jsonl) · [500M snapshot](https://raw.githubusercontent.com/cakedev0/the-inertia-challenge/db6f43687478e120dfaad65373d124e2bb181a3b/scores/deep_500M.jsonl)
 
 | Dataset | Clusters | Centroids inertia | Published best | Lower by |
 | --- | ---: | ---: | ---: | ---: |

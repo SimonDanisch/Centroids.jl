@@ -6,6 +6,8 @@ Centroids groups embeddings and other numerical vectors into `k` clusters. A fit
 
 Centroids fits datasets in memory and can stream dense vectors from disk when they exceed GPU memory. The streamed path reuses upload buffers and replays recorded Mantle compute graphs. On hardware with the required matrix and atomic operations, the GPU batches distance calculations and accumulates cluster updates. That pipeline clustered **500 million 96-dimensional vectors (192 GB)** on a single Radeon RX 7900 XTX with 24 GB of VRAM.
 
+[Benchmark results](docs/inertia.md) · [Try MantleToolbox in your browser](https://simondanisch.github.io/MantleToolbox.jl/) · [See RayMakie path tracing](https://makie.org/website/blogposts/raytracing/)
+
 ## Run the demo
 
 Use Julia 1.12. The demo uses Mantle's default device, including native Metal on Apple silicon. Run it from the repository root.
@@ -58,7 +60,7 @@ For file-backed dense inputs, [`Centroids.grow`](src/large.jl) starts with a sma
 
 ## Benchmarks
 
-The Inertia Challenge ranks k-means assignments on public datasets by inertia. Lower is better at the same cluster count. In runs verified locally with the official scorer, Centroids matched or beat the published best on **48 of 50 tasks**. It achieved lower inertia on **all eight** `deep_100M` and `deep_500M` tasks, which together account for **93.77%** of the leaderboard weight. [Inertia Challenge](https://cakedev0.github.io/the-inertia-challenge/) · [Full results and methods](docs/inertia.md)
+The Inertia Challenge ranks k-means assignments on public datasets by inertia. Lower is better at the same cluster count. In runs verified locally with the official scorer, Centroids matched or beat the published best on **49 of 50 tasks**. It achieved lower inertia on **all eight** `deep_100M` and `deep_500M` tasks, which together account for **93.77%** of the leaderboard weight. [Inertia Challenge](https://cakedev0.github.io/the-inertia-challenge/) · [Full results and methods](docs/inertia.md)
 
 On five million vectors at 50,000 clusters, Centroids on the Radeon completed the fit and final assignment **3.18× as fast** as EMeans on a 12-core Ryzen, with slightly lower inertia.
 
